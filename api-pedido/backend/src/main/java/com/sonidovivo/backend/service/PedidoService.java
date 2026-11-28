@@ -91,6 +91,12 @@ public class PedidoService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<PedidoSalidaDTO> listarTodos() {
+        return pedidos.findAll(org.springframework.data.domain.Sort.by("idPedido").descending())
+                .stream().map(this::salida).toList();
+    }
+
     // Obtener un pedido específico
     @Transactional(readOnly = true)
     public PedidoSalidaDTO obtener(long id, long usuario) {

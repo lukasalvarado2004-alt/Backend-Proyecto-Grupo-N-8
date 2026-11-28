@@ -97,6 +97,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
                                  "/v3/api-docs", "/v3/api-docs/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/pedidos/gestion")
+                    .hasAnyRole("ADMINISTRADOR", "VENDEDOR")
                 .requestMatchers(HttpMethod.GET, "/api/v1/pedidos", "/api/v1/pedidos/{id}").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/pedidos").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/pedidos/{id}").authenticated()

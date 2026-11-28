@@ -23,6 +23,12 @@ public class Producto {
     @Column(name = "NOMBRE", nullable = false, length = 150)
     private String nombre;
 
+    @Column(name = "MARCA", length = 200)
+    private String marca;
+
+    @Column(name = "MODELO", length = 200)
+    private String modelo;
+
     @Lob
     @Column(name = "DESCRIPCION")
     private String descripcion;

@@ -6,6 +6,8 @@ public record ProductoSalidaDTO(
     Long idCategoria,
     String nombreCategoria,
     String nombre,
+    String marca,
+    String modelo,
     String descripcion,
     BigDecimal precio,
     Integer stock,

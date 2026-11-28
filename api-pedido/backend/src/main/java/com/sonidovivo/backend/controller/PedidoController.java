@@ -23,6 +23,12 @@ public class PedidoController {
     @GetMapping @Operation(summary="Listar mis pedidos")
 
     public List<PedidoSalidaDTO> listar(@AuthenticationPrincipal Jwt jwt) { return service.listar(usuario(jwt)); }
+    @GetMapping("/gestion")
+    @Operation(summary="Listar los pedidos de todos los clientes")
+    public List<PedidoSalidaDTO> gestion() {
+        return service.listarTodos();
+    }
+
     @GetMapping("/{id}") @Operation(summary="Consultar mi pedido")
 
     public PedidoSalidaDTO buscar(@PathVariable long id,@AuthenticationPrincipal Jwt jwt) { return service.obtener(id,usuario(jwt)); }

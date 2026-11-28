@@ -21,6 +21,10 @@ public class ProductoService {
     private final ProductoRepository productos;
     private final CategoriaRepository categorias;
 
+    public List<Categoria> listarCategorias() {
+        return categorias.findAll(org.springframework.data.domain.Sort.by("nombre"));
+    }
+
     public List<ProductoSalidaDTO> listarActivos() {
         return productos.findByActivo(1).stream()
                 .map(this::salida)
@@ -45,6 +49,8 @@ public class ProductoService {
         var p = new Producto();
         p.setCategoria(categoria);
         p.setNombre(d.nombre());
+        p.setMarca(d.marca());
+        p.setModelo(d.modelo());
         p.setDescripcion(d.descripcion());
         p.setPrecio(d.precio());
         p.setStock(d.stock());
@@ -62,6 +68,9 @@ public class ProductoService {
 
         p.setCategoria(categoria);
         p.setNombre(d.nombre());
+        // Los clientes anteriores pueden omitir estos campos al actualizar stock.
+        if (d.marca() != null) p.setMarca(d.marca());
+        if (d.modelo() != null) p.setModelo(d.modelo());
         p.setDescripcion(d.descripcion());
         p.setPrecio(d.precio());
         p.setStock(d.stock());
@@ -102,6 +111,8 @@ public class ProductoService {
                 p.getCategoria().getIdCategoria(),
                 p.getCategoria().getNombre(),
                 p.getNombre(),
+                p.getMarca(),
+                p.getModelo(),
                 p.getDescripcion(),
                 p.getPrecio(),
                 p.getStock(),

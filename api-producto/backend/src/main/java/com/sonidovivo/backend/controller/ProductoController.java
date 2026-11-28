@@ -24,6 +24,11 @@ public class ProductoController {
         return productos.listarActivos();
     }
 
+    @GetMapping("/categorias")
+    public List<com.sonidovivo.backend.model.Categoria> categorias() {
+        return productos.listarCategorias();
+    }
+
     @GetMapping("/{id}")
     public ProductoSalidaDTO buscar(@PathVariable Long id) {
         return productos.buscarPorId(id);
