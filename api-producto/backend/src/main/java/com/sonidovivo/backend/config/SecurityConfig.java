@@ -97,16 +97,55 @@ public class SecurityConfig {
             .sessionManagement(s -> s.sessionCreationPolicy(
                     SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
-                                 "/v3/api-docs", "/v3/api-docs/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/productos", "/api/v1/productos/**").permitAll()
-                .requestMatchers(HttpMethod.POST, "/api/v1/productos")
-                    .hasAnyRole("ADMINISTRADOR", "VENDEDOR")
-                .requestMatchers(HttpMethod.PUT, "/api/v1/productos/{id}")
-                    .hasAnyRole("ADMINISTRADOR", "VENDEDOR")
-                .requestMatchers(HttpMethod.DELETE, "/api/v1/productos/{id}")
-                    .hasAnyRole("ADMINISTRADOR", "VENDEDOR")
-                .anyRequest().denyAll())
+
+    .requestMatchers(
+        "/swagger-ui.html",
+        "/swagger-ui/**",
+        "/v3/api-docs",
+        "/v3/api-docs/**"
+    ).permitAll()
+
+    // Consultas públicas
+    .requestMatchers(
+        HttpMethod.GET,
+        "/api/v1/productos",
+        "/api/v1/productos/**"
+    ).permitAll()
+
+    // Permisos de categorías
+    .requestMatchers(
+        HttpMethod.POST,
+        "/api/v1/productos/categorias"
+    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+
+    .requestMatchers(
+        HttpMethod.PUT,
+        "/api/v1/productos/categorias/{id}"
+    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+
+    .requestMatchers(
+        HttpMethod.DELETE,
+        "/api/v1/productos/categorias/{id}"
+    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+
+    // Permisos de productos
+    .requestMatchers(
+        HttpMethod.POST,
+        "/api/v1/productos"
+    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+
+    .requestMatchers(
+        HttpMethod.PUT,
+        "/api/v1/productos/{id}"
+    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+
+    .requestMatchers(
+        HttpMethod.DELETE,
+        "/api/v1/productos/{id}"
+    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+
+    .anyRequest().denyAll()
+)
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
             .build();
     }

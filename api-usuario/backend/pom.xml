@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.sonidovivo</groupId>
-	<artifactId>backend</artifactId>
+	<artifactId>api-usuario</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>backend</name>
+	<name>api-usuario</name>
 	<description/>
 	<url/>
 	<licenses>
