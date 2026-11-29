@@ -88,3 +88,9 @@ El backend verifica la firma HS256, el vencimiento, el emisor `sonidovivo` y la 
 Al recargar la página, el frontend puede consultar `GET /api/v1/auth/me` para validar la sesión. Si recibe `401`, debe eliminar del almacenamiento local el token y los datos de la cuenta. Al cerrar sesión, el cliente también descarta el token. Cuando vence, el usuario debe iniciar sesión nuevamente.
 
 La columna `USUARIOS.PASSWORD_HASH` debe admitir al menos 60 caracteres para almacenar los hashes BCrypt.
+
+
+
+## Material Complementario
+
+* https://drive.google.com/drive/folders/1TMLiE_IwBiIOgN34_W6DmoD_rMoCpfB2?usp=drive_link
