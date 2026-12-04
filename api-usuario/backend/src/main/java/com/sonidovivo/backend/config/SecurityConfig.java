@@ -1,7 +1,7 @@
 package com.sonidovivo.backend.config;
 
 import com.sonidovivo.backend.repository.UsuarioRepository;
-import com.sonidovivo.backend.model.Rol;
+import java.time.Duration;
 import java.util.Base64;
 import java.util.Objects;
 import javax.crypto.SecretKey;
@@ -23,7 +23,6 @@ import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.*;
 import org.springframework.security.web.SecurityFilterChain;
-import java.time.Duration;
 
 @Configuration
 public class SecurityConfig {
@@ -73,9 +72,13 @@ public class SecurityConfig {
             }
             try {
                 return usuarios.findById(Long.valueOf(jwt.getSubject()))
-                        .filter(u -> Rol.reconocido(u.getRol()))
-                        .filter(u -> Objects.equals(u.getRol(), jwt.getClaimAsString("rol")))
-                        .map(u -> OAuth2TokenValidatorResult.success())
+                        .map(u -> u.getRol() != null ? u.getRol().getNombre() : null)
+                        .filter(r -> "ADMIN".equals(r)
+                                || "ADMINISTRADOR".equals(r)
+                                || "VENDEDOR".equals(r)
+                                || "CLIENTE".equals(r))
+                        .filter(rolBd -> Objects.equals(rolBd, jwt.getClaimAsString("rol")))
+                        .map(rolBd -> OAuth2TokenValidatorResult.success())
                         .orElseGet(SecurityConfig::invalido);
             } catch (NumberFormatException e) {
                 return invalido();
@@ -109,15 +112,15 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/usuarios",
                                  "/api/v1/usuarios/email/**")
-                    .hasRole("ADMINISTRADOR")
+                    .hasAnyRole("ADMIN", "ADMINISTRADOR")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/usuarios/{id}")
-                    .hasRole("ADMINISTRADOR")
+                    .hasAnyRole("ADMIN", "ADMINISTRADOR")
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/usuarios/{id}/rol")
-                    .hasRole("ADMINISTRADOR")
+                    .hasAnyRole("ADMIN", "ADMINISTRADOR")
                 .requestMatchers(HttpMethod.GET, "/api/v1/usuarios/{id}")
-                    .hasAnyRole("ADMINISTRADOR", "VENDEDOR", "CLIENTE")
+                    .hasAnyRole("ADMIN", "ADMINISTRADOR", "VENDEDOR", "CLIENTE")
                 .requestMatchers(HttpMethod.PUT, "/api/v1/usuarios/{id}")
-                    .hasAnyRole("ADMINISTRADOR", "VENDEDOR", "CLIENTE")
+                    .hasAnyRole("ADMIN", "ADMINISTRADOR", "VENDEDOR", "CLIENTE")
                 .anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
             .build();

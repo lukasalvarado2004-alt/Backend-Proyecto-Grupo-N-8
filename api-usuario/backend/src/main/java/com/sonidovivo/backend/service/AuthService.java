@@ -1,7 +1,7 @@
 package com.sonidovivo.backend.service;
 
 import com.sonidovivo.backend.dto.*;
-import com.sonidovivo.backend.model.Rol;
+import com.sonidovivo.backend.model.Usuario;
 import com.sonidovivo.backend.repository.UsuarioRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
@@ -36,14 +36,25 @@ public class AuthService {
         this.hashFicticio = passwords.encode(UUID.randomUUID().toString());
     }
 
+    private static String nombreRol(Usuario u) {
+        return (u != null && u.getRol() != null) ? u.getRol().getNombre() : null;
+    }
+
+    private static boolean rolReconocido(String valor) {
+        return "ADMIN".equals(valor)
+                || "ADMINISTRADOR".equals(valor)
+                || "VENDEDOR".equals(valor)
+                || "CLIENTE".equals(valor);
+    }
+
     public TokenDTO login(LoginDTO datos) {
         var usuario = usuarios.findByEmail(datos.correo().strip());
-        String hash = usuario.map(u -> u.getPasswordHash()).orElse("");
+        String hash = usuario.map(Usuario::getPasswordHash).orElse("");
         boolean bcrypt = hash.matches("[$]2[aby][$][0-9]{2}[$][./A-Za-z0-9]{53}");
         boolean valido = datos.contrasena().getBytes(StandardCharsets.UTF_8).length <= 72
                 && passwords.matches(datos.contrasena(), bcrypt ? hash : hashFicticio);
-        if (!valido || !bcrypt || usuario.isEmpty()
-                || !Rol.reconocido(usuario.get().getRol())) {
+        String rolCuenta = usuario.map(AuthService::nombreRol).orElse(null);
+        if (!valido || !bcrypt || usuario.isEmpty() || !rolReconocido(rolCuenta)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,
                     "Credenciales incorrectas.");
         }
@@ -53,10 +64,10 @@ public class AuthService {
                 .expiresAt(ahora.plusSeconds(VIGENCIA_SEGUNDOS))
                 .subject(cuenta.getIdUsuario().toString())
                 .audience(List.of(audiencia))
-                .claim("rol", cuenta.getRol()).build();
+                .claim("rol", rolCuenta).build();
         var encabezado = JwsHeader.with(MacAlgorithm.HS256).build();
         var token = jwt.encode(JwtEncoderParameters.from(encabezado, claims));
         return new TokenDTO(token.getTokenValue(), "Bearer", VIGENCIA_SEGUNDOS,
-                cuenta.getIdUsuario(), cuenta.getRol());
+                cuenta.getIdUsuario(), rolCuenta);
     }
 }

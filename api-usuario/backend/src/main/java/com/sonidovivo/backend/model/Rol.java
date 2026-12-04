@@ -1,11 +1,23 @@
 package com.sonidovivo.backend.model;
 
-public enum Rol {
-    ADMINISTRADOR, VENDEDOR, CLIENTE;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
-    public static boolean reconocido(String valor) {
-        return ADMINISTRADOR.name().equals(valor)
-                || VENDEDOR.name().equals(valor)
-                || CLIENTE.name().equals(valor);
-    }
+@Entity
+@Table(name = "ROLES")
+@Getter
+@Setter
+public class Rol {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "ID_ROL")
+    private Long idRol;
+
+    @Column(name = "NOMBRE", nullable = false, unique = true, length = 30)
+    private String nombre;
+
+    @Column(name = "DESCRIPCION", length = 150)
+    private String descripcion;
 }

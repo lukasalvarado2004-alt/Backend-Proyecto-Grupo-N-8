@@ -17,7 +17,7 @@ services:
       DB_URL: ${DB_URL}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
-      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:5176}
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:5173}
 
     volumes:
       - ./wallet:/wallet:ro
@@ -38,7 +38,7 @@ services:
       DB_URL: ${DB_URL}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
-      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:5176}
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:5173}
     volumes:
       - ./wallet:/wallet:ro
     restart: unless-stopped
@@ -58,7 +58,7 @@ services:
       DB_URL: ${DB_URL}
       DB_USER: ${DB_USER}
       DB_PASSWORD: ${DB_PASSWORD}
-      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:5176}
+      CORS_ORIGENES: ${CORS_ORIGENES:-http://localhost:5173}
     volumes:
       - ./wallet:/wallet:ro
     restart: unless-stopped

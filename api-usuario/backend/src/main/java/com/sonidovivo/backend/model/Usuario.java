@@ -1,9 +1,9 @@
-
 package com.sonidovivo.backend.model;
+
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.Setter;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "USUARIOS")
@@ -16,24 +16,25 @@ public class Usuario {
     @Column(name = "ID_USUARIO")
     private Long idUsuario;
 
-    @Column(name = "NOMBRE")
+    @ManyToOne(fetch = FetchType.EAGER, optional = false)
+    @JoinColumn(name = "ID_ROL", nullable = false)
+    private Rol rol;
+
+    @Column(name = "NOMBRE", nullable = false, length = 100)
     private String nombre;
 
-    @Column(name = "EMAIL", unique = true)
+    @Column(name = "EMAIL", nullable = false, unique = true, length = 150)
     private String email;
 
-    @Column(name = "PASSWORD_HASH")
+    @Column(name = "PASSWORD_HASH", nullable = false, length = 255)
     private String passwordHash;
 
-    @Column(name = "TELEFONO")
+    @Column(name = "TELEFONO", length = 20)
     private String telefono;
 
-    @Column(name = "DIRECCION")
+    @Column(name = "DIRECCION", length = 500)
     private String direccion;
 
-    @Column(name = "ROL")
-    private String rol;
-
-    @Column(name = "FECHA_REGISTRO")
+    @Column(name = "FECHA_REGISTRO", nullable = false)
     private LocalDateTime fechaRegistro;
 }

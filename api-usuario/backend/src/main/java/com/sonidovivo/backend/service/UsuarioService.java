@@ -3,6 +3,7 @@ package com.sonidovivo.backend.service;
 import com.sonidovivo.backend.dto.*;
 import com.sonidovivo.backend.exception.RecursoNoEncontradoException;
 import com.sonidovivo.backend.model.*;
+import com.sonidovivo.backend.repository.RolRepository;
 import com.sonidovivo.backend.repository.UsuarioRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
@@ -19,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class UsuarioService {
     private final UsuarioRepository usuarios;
+    private final RolRepository roles;
     private final PasswordEncoder passwords;
 
     public List<UsuarioSalidaDTO> listar() {
@@ -45,13 +47,16 @@ public class UsuarioService {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "El correo ya está registrado.");
         }
+        Rol rolCliente = roles.findByNombre("CLIENTE")
+                .orElseThrow(() -> new RecursoNoEncontradoException("Rol CLIENTE no configurado en ROLES."));
+
         var u = new Usuario();
         u.setNombre(d.nombre());
         u.setEmail(d.correo());
         u.setPasswordHash(passwords.encode(d.contrasena()));
         u.setTelefono(d.telefono());
         u.setDireccion(d.direccion());
-        u.setRol(Rol.CLIENTE.name());
+        u.setRol(rolCliente);
         u.setFechaRegistro(LocalDateTime.now());
         return salida(usuarios.saveAndFlush(u));
     }
@@ -73,10 +78,16 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioSalidaDTO cambiarRol(Long id, Rol rol, Jwt actor) {
+    public UsuarioSalidaDTO cambiarRol(Long id, String rol, Jwt actor) {
         comprobarOtraCuenta(id, actor);
         var u = obtener(id);
-        u.setRol(rol.name());
+        String nombreBuscado = rol != null ? rol.strip().toUpperCase() : null;
+        if ("ADMINISTRADOR".equals(nombreBuscado)) {
+            nombreBuscado = "ADMIN";
+        }
+        Rol nuevoRol = roles.findByNombre(nombreBuscado)
+                .orElseThrow(() -> new RecursoNoEncontradoException("Rol no encontrado."));
+        u.setRol(nuevoRol);
         return salida(u);
     }
 
@@ -88,7 +99,8 @@ public class UsuarioService {
     }
 
     private void comprobarPropietario(Long id, Jwt actor) {
-        boolean admin = Rol.ADMINISTRADOR.name().equals(actor.getClaimAsString("rol"));
+        String rolActor = actor.getClaimAsString("rol");
+        boolean admin = "ADMIN".equals(rolActor) || "ADMINISTRADOR".equals(rolActor);
         if (!admin && !id.toString().equals(actor.getSubject())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Acceso denegado.");
         }
@@ -100,7 +112,8 @@ public class UsuarioService {
     }
 
     private UsuarioSalidaDTO salida(Usuario u) {
+        String nombreRol = u.getRol() != null ? u.getRol().getNombre() : null;
         return new UsuarioSalidaDTO(u.getIdUsuario(), u.getNombre(), u.getEmail(),
-                u.getTelefono(), u.getDireccion(), u.getRol(), u.getFechaRegistro());
+                u.getTelefono(), u.getDireccion(), nombreRol, u.getFechaRegistro());
     }
 }
