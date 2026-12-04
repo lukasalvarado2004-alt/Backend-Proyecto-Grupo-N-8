@@ -16,9 +16,9 @@
 
 Swagger para el entorno local está disponible en cada microservicio:
 
-* **Usuarios** — [localhost:8081/swagger-ui/index.html](http://localhost:8081/swagger-ui/index.html)
-* **Productos** — [localhost:8082/swagger-ui/index.html](http://localhost:8082/swagger-ui/index.html)
-* **Pedidos** — [localhost:8083/swagger-ui/index.html](http://localhost:8083/swagger-ui/index.html)
+* **Usuarios** — [localhost:8081/swagger-ui/index.html](http://52.201.137.48/:8081/swagger-ui/index.html)
+* **Productos** — [localhost:8082/swagger-ui/index.html](http://52.201.137.48:8082/swagger-ui/index.html)
+* **Pedidos** — [localhost:8083/swagger-ui/index.html](http://52.201.137.48:8083/swagger-ui/index.html)
 
 Usa HTTPS o un túnel SSH para enviar credenciales o tokens a un servidor remoto.
 
