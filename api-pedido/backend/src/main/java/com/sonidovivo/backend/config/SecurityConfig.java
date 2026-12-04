@@ -102,6 +102,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/pedidos", "/api/v1/pedidos/{id}").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/pedidos").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/pedidos/{id}").authenticated()
+                .requestMatchers(HttpMethod.PATCH, "/api/v1/pedidos/*/estado")
+                 .hasAnyRole("ADMINISTRADOR", "VENDEDOR")
                 .anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
             .build();

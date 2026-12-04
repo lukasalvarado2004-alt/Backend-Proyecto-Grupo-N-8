@@ -248,4 +248,23 @@ public class PedidoService {
         pedidos.delete(pedido);
         pedidos.flush();
     }
+
+    @Transactional
+    public PedidoSalidaDTO actualizarEstado(long id, String nuevoEstado) {
+
+        Pedido pedido = pedidos.bloquearPorId(id)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException("Pedido no encontrado")
+                );
+
+        if ("ENTREGADO".equals(pedido.getEstadoSeguimiento())) {
+            throw new ConflictoException(
+                    "No se puede modificar un pedido que ya fue ENTREGADO"
+            );
+        }
+
+        pedido.setEstadoSeguimiento(nuevoEstado);
+
+        return salida(pedidos.saveAndFlush(pedido));
+    }
 }

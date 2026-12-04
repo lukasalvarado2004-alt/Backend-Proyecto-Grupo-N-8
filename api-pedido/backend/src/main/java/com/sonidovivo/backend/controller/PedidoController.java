@@ -40,4 +40,12 @@ public class PedidoController {
     }
     @DeleteMapping("/{id}") @Operation(summary="Eliminar mi pedido pendiente y devolver stock")
     public ResponseEntity<Void> eliminar(@PathVariable long id,@AuthenticationPrincipal Jwt jwt) { service.eliminar(id,usuario(jwt)); return ResponseEntity.noContent().build(); }
+
+    @PatchMapping("/{id}/estado")
+    @Operation(summary = "Actualizar el estado de seguimiento de un pedido")
+    public ResponseEntity<PedidoSalidaDTO> actualizarEstado(
+            @PathVariable long id,
+            @Valid @RequestBody EstadoPedidoRequest entrada) {
+        return ResponseEntity.ok(service.actualizarEstado(id, entrada.getEstado()));
+    }
 }
