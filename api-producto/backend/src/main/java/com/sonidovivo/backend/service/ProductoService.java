@@ -164,7 +164,7 @@ public class ProductoService {
         p.setNombre(d.nombre());
         p.setMarca(d.marca());
         p.setModelo(d.modelo());
-        p.setDescripcion(d.descripcion());
+        guardarDescripcion(p, d);
         p.setPrecio(d.precio());
         p.setStock(d.stock());
         p.setImagenUrl(d.imagenUrl());
@@ -195,7 +195,7 @@ public class ProductoService {
             p.setModelo(d.modelo());
         }
 
-        p.setDescripcion(d.descripcion());
+        guardarDescripcion(p, d);
         p.setPrecio(d.precio());
         p.setStock(d.stock());
         p.setImagenUrl(d.imagenUrl());
@@ -220,7 +220,7 @@ public class ProductoService {
     private void comprobarPermiso(Jwt actor) {
 
         if (actor == null ||
-            !("ADMINISTRADOR".equals(actor.getClaimAsString("rol"))
+            !("ADMIN".equals(actor.getClaimAsString("rol")) || "ADMINISTRADOR".equals(actor.getClaimAsString("rol"))
             || "VENDEDOR".equals(actor.getClaimAsString("rol")))) {
 
             throw new ResponseStatusException(
@@ -228,6 +228,13 @@ public class ProductoService {
                 "Acceso denegado: se requiere rol de administrador o vendedor."
             );
         }
+    }
+
+    @Transactional
+    public ProductoSalidaDTO actualizarStock(Long id, Integer anterior, Integer stock) {
+        if (productos.ajustarStock(id, anterior, stock) != 1)
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "El stock cambió. Revisa el inventario actualizado.");
+        return salida(obtenerActivo(id));
     }
 
     private Producto obtenerActivo(Long id) {
@@ -251,9 +258,28 @@ public class ProductoService {
             );
     }
 
-    // =====================================
-    // CONVERSIÓN DE ENTIDAD A DTO
-    // =====================================
+
+
+    private static final String OFERTA = "[SonidoVivo:oferta]\n";
+    private static final String TEXTO = "[SonidoVivo:texto]\n";
+
+    private static boolean esOferta(String texto) {
+        return texto != null && texto.startsWith(OFERTA);
+    }
+
+    private static String descripcionPublica(String texto) {
+        if (esOferta(texto)) return texto.substring(OFERTA.length());
+        if (texto != null && texto.startsWith(TEXTO)) return texto.substring(TEXTO.length());
+        return texto;
+    }
+
+    private static void guardarDescripcion(Producto producto, ProductoEntradaDTO entrada) {
+        String texto = entrada.descripcion();
+        boolean oferta = entrada.esOferta() != null ? entrada.esOferta() : esOferta(producto.getDescripcion());
+        if (oferta) producto.setDescripcion(OFERTA + (texto == null ? "" : texto));
+        else if (texto != null && (texto.startsWith(TEXTO) || texto.startsWith(OFERTA))) producto.setDescripcion(TEXTO + texto);
+        else producto.setDescripcion(texto);
+    }
 
     private ProductoSalidaDTO salida(Producto p) {
 
@@ -264,11 +290,11 @@ public class ProductoService {
             p.getNombre(),
             p.getMarca(),
             p.getModelo(),
-            p.getDescripcion(),
+            descripcionPublica(p.getDescripcion()),
             p.getPrecio(),
             p.getStock(),
             p.getImagenUrl(),
-            p.getActivo() == 1
+            p.getActivo() == 1, esOferta(p.getDescripcion())
         );
     }
 }

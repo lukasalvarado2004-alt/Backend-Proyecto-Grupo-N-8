@@ -65,10 +65,10 @@ public class SecurityConfig {
             }
             try {
                 String rol = jwt.getClaimAsString("rol");
-                if (!"ADMINISTRADOR".equals(rol) && !"VENDEDOR".equals(rol)
+                if (!"ADMIN".equals(rol) && !"ADMINISTRADOR".equals(rol) && !"VENDEDOR".equals(rol)
                         && !"CLIENTE".equals(rol)) return invalido();
-                return usuarios.findById(Long.valueOf(jwt.getSubject()))
-                        .filter(u -> Objects.equals(u.getRol(), rol)).isPresent()
+                return usuarios.buscarRol(Long.valueOf(jwt.getSubject()))
+                        .filter(rolActual -> Objects.equals(rolActual, rol)).isPresent()
                         ? OAuth2TokenValidatorResult.success() : invalido();
             } catch (NumberFormatException | DataAccessException e) {
                 return invalido();
@@ -98,12 +98,12 @@ public class SecurityConfig {
                 .requestMatchers("/swagger-ui.html", "/swagger-ui/**",
                                  "/v3/api-docs", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/pedidos/gestion")
-                    .hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+                    .hasAnyRole("ADMIN", "ADMINISTRADOR", "VENDEDOR")
                 .requestMatchers(HttpMethod.GET, "/api/v1/pedidos", "/api/v1/pedidos/{id}").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/v1/pedidos").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/pedidos/{id}").authenticated()
                 .requestMatchers(HttpMethod.PATCH, "/api/v1/pedidos/*/estado")
-                 .hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+                 .hasAnyRole("ADMIN", "ADMINISTRADOR", "VENDEDOR")
                 .anyRequest().denyAll())
             .oauth2ResourceServer(o -> o.jwt(j -> j.jwtAuthenticationConverter(converter)))
             .build();

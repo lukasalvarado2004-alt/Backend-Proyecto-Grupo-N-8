@@ -19,5 +19,9 @@ public interface ProductoRepository extends JpaRepository<Producto, Long> {
         Integer activo
     );
 
+    @org.springframework.data.jpa.repository.Modifying(clearAutomatically = true)
+    @org.springframework.data.jpa.repository.Query("update Producto p set p.stock = :nuevo where p.idProducto = :id and p.activo = 1 and p.stock = :anterior")
+    int ajustarStock(Long id, Integer anterior, Integer nuevo);
+
     boolean existsByCategoriaIdCategoria(Long idCategoria);
 }

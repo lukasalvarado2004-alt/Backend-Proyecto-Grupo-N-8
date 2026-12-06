@@ -12,5 +12,5 @@ public record ProductoSalidaDTO(
     BigDecimal precio,
     Integer stock,
     String imagenUrl,
-    boolean activo
+    boolean activo, boolean esOferta
 ){}

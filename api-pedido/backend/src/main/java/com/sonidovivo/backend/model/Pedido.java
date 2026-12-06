@@ -20,6 +20,9 @@ public class Pedido {
     @Column(name="CODIGO_SEGUIMIENTO",length=50) private String codigoSeguimiento;
     @OneToMany(mappedBy="pedido",cascade=CascadeType.ALL,orphanRemoval=true)
     private List<DetallePedido> detalles=new ArrayList<>();
+    public boolean esRetiro() {
+        return codigoSeguimiento != null && codigoSeguimiento.startsWith("SV-RETIRO-");
+    }
     public void agregarDetalle(DetallePedido detalle) {
         detalle.setPedido(this);
         detalles.add(detalle);

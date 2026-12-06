@@ -65,10 +65,10 @@ public class SecurityConfig {
             }
             try {
                 String rol = jwt.getClaimAsString("rol");
-                if (!"ADMINISTRADOR".equals(rol) && !"VENDEDOR".equals(rol)
+                if (!"ADMIN".equals(rol) && !"ADMINISTRADOR".equals(rol) && !"VENDEDOR".equals(rol)
                         && !"CLIENTE".equals(rol)) return invalido();
                 var roles = jdbc.queryForList(
-                        "SELECT ROL FROM USUARIOS WHERE ID_USUARIO = ?",
+                        "SELECT r.NOMBRE FROM USUARIOS u JOIN ROLES r ON r.ID_ROL = u.ID_ROL WHERE u.ID_USUARIO = ?",
                         String.class, Long.valueOf(jwt.getSubject()));
                 return roles.size() == 1 && Objects.equals(roles.get(0), rol)
                         ? OAuth2TokenValidatorResult.success() : invalido();
@@ -112,37 +112,39 @@ public class SecurityConfig {
         "/api/v1/productos/**"
     ).permitAll()
 
+    .requestMatchers(HttpMethod.PATCH, "/api/v1/productos/{id}/stock").hasAnyRole("ADMIN", "ADMINISTRADOR", "VENDEDOR")
+
     // Permisos de categorías
     .requestMatchers(
         HttpMethod.POST,
         "/api/v1/productos/categorias"
-    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+    ).hasAnyRole("ADMIN", "ADMINISTRADOR")
 
     .requestMatchers(
         HttpMethod.PUT,
         "/api/v1/productos/categorias/{id}"
-    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+    ).hasAnyRole("ADMIN", "ADMINISTRADOR")
 
     .requestMatchers(
         HttpMethod.DELETE,
         "/api/v1/productos/categorias/{id}"
-    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+    ).hasAnyRole("ADMIN", "ADMINISTRADOR")
 
     // Permisos de productos
     .requestMatchers(
         HttpMethod.POST,
         "/api/v1/productos"
-    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+    ).hasAnyRole("ADMIN", "ADMINISTRADOR")
 
     .requestMatchers(
         HttpMethod.PUT,
         "/api/v1/productos/{id}"
-    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+    ).hasAnyRole("ADMIN", "ADMINISTRADOR")
 
     .requestMatchers(
         HttpMethod.DELETE,
         "/api/v1/productos/{id}"
-    ).hasAnyRole("ADMINISTRADOR", "VENDEDOR")
+    ).hasAnyRole("ADMIN", "ADMINISTRADOR")
 
     .anyRequest().denyAll()
 )

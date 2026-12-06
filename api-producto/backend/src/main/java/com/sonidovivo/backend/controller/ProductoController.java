@@ -85,6 +85,14 @@ public class ProductoController {
         return productos.listarActivos();
     }
 
+    public record AjusteStock(@jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Min(0) Integer anterior,
+                             @jakarta.validation.constraints.NotNull @jakarta.validation.constraints.Min(0) Integer stock) {}
+
+    @PatchMapping("/{id}/stock")
+    public ProductoSalidaDTO actualizarStock(@PathVariable Long id, @Valid @RequestBody AjusteStock ajuste) {
+        return productos.actualizarStock(id, ajuste.anterior(), ajuste.stock());
+    }
+
     @GetMapping("/{id}")
     public ProductoSalidaDTO buscar(@PathVariable Long id) {
 

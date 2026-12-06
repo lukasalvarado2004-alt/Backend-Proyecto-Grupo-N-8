@@ -50,7 +50,8 @@ public class PedidoService {
                 p.getTotal(),
                 p.getEstadoSeguimiento(),
                 p.getDireccionEnvio(),
-                p.getCodigoSeguimiento(),
+                p.esRetiro() ? "RETIRO" : "DESPACHO",
+                p.esRetiro() ? null : p.getCodigoSeguimiento(),
                 detalles
         );
     }
@@ -139,7 +140,7 @@ public class PedidoService {
                 entrada.direccionEnvio().strip()
         );
         pedido.setCodigoSeguimiento(
-                UUID.randomUUID().toString()
+                ("RETIRO".equals(entrada.modalidad()) ? "SV-RETIRO-" : "") + UUID.randomUUID()
         );
 
         BigDecimal total = BigDecimal.ZERO;
@@ -257,10 +258,13 @@ public class PedidoService {
                         new RecursoNoEncontradoException("Pedido no encontrado")
                 );
 
-        if ("ENTREGADO".equals(pedido.getEstadoSeguimiento())) {
-            throw new ConflictoException(
-                    "No se puede modificar un pedido que ya fue ENTREGADO"
-            );
+        List<String> flujo = pedido.esRetiro()
+                ? List.of("PENDIENTE", "PREPARANDO", "LISTO PARA RETIRO", "ENTREGADO")
+                : List.of("PENDIENTE", "PREPARANDO", "DESPACHADO", "EN CAMINO", "ENTREGADO");
+        int actual = flujo.indexOf(pedido.getEstadoSeguimiento());
+        if (nuevoEstado.equals(pedido.getEstadoSeguimiento())) return salida(pedido);
+        if (actual < 0 || actual + 1 >= flujo.size() || !flujo.get(actual + 1).equals(nuevoEstado)) {
+            throw new ConflictoException("El estado del pedido cambió o la transición es inválida. Actualiza la lista.");
         }
 
         pedido.setEstadoSeguimiento(nuevoEstado);

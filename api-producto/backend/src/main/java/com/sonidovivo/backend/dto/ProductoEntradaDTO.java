@@ -30,7 +30,8 @@ public record ProductoEntradaDTO(
     Integer stock,
 
     @Size(max = 255)
-    String imagenUrl
+    String imagenUrl,
+    Boolean esOferta
 
 ) {
     public ProductoEntradaDTO {
@@ -41,17 +42,17 @@ public record ProductoEntradaDTO(
         imagenUrl = imagenUrl == null ? null : imagenUrl.strip();
     }
 
-    @AssertTrue(message = "La marca admite hasta 200 bytes.")
+    @AssertTrue(message = "La marca admite hasta 100 bytes.")
     public boolean isMarcaValida() {
         return cabeEnColumna(marca);
     }
 
-    @AssertTrue(message = "El modelo admite hasta 200 bytes.")
+    @AssertTrue(message = "El modelo admite hasta 100 bytes.")
     public boolean isModeloValido() {
         return cabeEnColumna(modelo);
     }
 
     private static boolean cabeEnColumna(String valor) {
-        return valor == null || valor.getBytes(StandardCharsets.UTF_8).length <= 200;
+        return valor == null || valor.getBytes(StandardCharsets.UTF_8).length <= 100;
     }
 }

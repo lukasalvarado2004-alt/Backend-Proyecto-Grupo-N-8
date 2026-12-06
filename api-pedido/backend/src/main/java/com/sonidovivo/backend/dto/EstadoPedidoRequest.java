@@ -13,8 +13,8 @@ public class EstadoPedidoRequest {
 
     @NotBlank(message = "El estado es obligatorio")
     @Pattern(
-        regexp = "PENDIENTE|PREPARANDO|EN CAMINO|ENTREGADO",
-        message = "Estado inválido. Valores permitidos: PENDIENTE, PREPARANDO, EN CAMINO, ENTREGADO"
+        regexp = "PENDIENTE|PREPARANDO|DESPACHADO|EN CAMINO|LISTO PARA RETIRO|ENTREGADO",
+        message = "Estado inválido. Valores permitidos: PENDIENTE, PREPARANDO, DESPACHADO, EN CAMINO, LISTO PARA RETIRO, ENTREGADO"
     )
     private String estado;
 }
