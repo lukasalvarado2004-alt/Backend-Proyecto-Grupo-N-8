@@ -109,6 +109,8 @@ public class SecurityConfig {
                                  "/v3/api-docs", "/v3/api-docs/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/v1/auth/login",
                                  "/api/v1/usuarios").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/usuarios/admin")
+                    .hasAnyRole("ADMIN", "ADMINISTRADOR")
                 .requestMatchers(HttpMethod.GET, "/api/v1/auth/me").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/v1/usuarios",
                                  "/api/v1/usuarios/email/**")

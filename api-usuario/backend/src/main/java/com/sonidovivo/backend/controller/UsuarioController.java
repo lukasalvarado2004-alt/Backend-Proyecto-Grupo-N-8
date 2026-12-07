@@ -32,6 +32,21 @@ public class UsuarioController {
                 .body(creado);
     }
 
+    @Operation(summary = "Crear usuario con rol en un solo paso · administrador",
+        security = @SecurityRequirement(name = "bearerAuth"),
+        responses = {
+            @ApiResponse(responseCode = "201", description = "Creado con el rol indicado"),
+            @ApiResponse(responseCode = "400", description = "Entrada o rol inválido"),
+            @ApiResponse(responseCode = "403", description = "Solo administradores"),
+            @ApiResponse(responseCode = "409", description = "Correo duplicado")
+        })
+    @PostMapping("/admin")
+    public ResponseEntity<UsuarioSalidaDTO> crearConRol(@Valid @RequestBody UsuarioAdminEntradaDTO d) {
+        var creado = usuarios.crearConRol(d);
+        return ResponseEntity.created(URI.create("/api/v1/usuarios/" + creado.getId()))
+                .body(creado);
+    }
+
     @Operation(summary = "Listar usuarios · administrador", security = @SecurityRequirement(name = "bearerAuth"))
     @GetMapping
     public List<UsuarioSalidaDTO> listar() {

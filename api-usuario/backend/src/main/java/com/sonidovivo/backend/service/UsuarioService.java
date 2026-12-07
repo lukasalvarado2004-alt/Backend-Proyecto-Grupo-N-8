@@ -39,26 +39,44 @@ public class UsuarioService {
 
     @Transactional
     public UsuarioSalidaDTO crear(UsuarioEntradaDTO d) {
-        if (d.contrasena().getBytes(StandardCharsets.UTF_8).length > 72) {
+        return registrar(d.nombre(), d.correo(), d.contrasena(),
+                d.telefono(), d.direccion(), "CLIENTE");
+    }
+
+    @Transactional
+    public UsuarioSalidaDTO crearConRol(UsuarioAdminEntradaDTO d) {
+        return registrar(d.nombre(), d.correo(), d.contrasena(),
+                d.telefono(), d.direccion(), normalizarRol(d.rol()));
+    }
+
+    private UsuarioSalidaDTO registrar(String nombre, String correo, String contrasena,
+                                       String telefono, String direccion, String nombreRol) {
+        if (contrasena.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "La contraseña supera 72 bytes en UTF-8.");
         }
-        if (usuarios.existsByEmail(d.correo())) {
+        if (usuarios.existsByEmail(correo)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "El correo ya está registrado.");
         }
-        Rol rolCliente = roles.findByNombre("CLIENTE")
-                .orElseThrow(() -> new RecursoNoEncontradoException("Rol CLIENTE no configurado en ROLES."));
-
+        Rol rol = roles.findByNombre(nombreRol)
+                .orElseThrow(() -> new RecursoNoEncontradoException(
+                        "Rol " + nombreRol + " no configurado en ROLES."));
         var u = new Usuario();
-        u.setNombre(d.nombre());
-        u.setEmail(d.correo());
-        u.setPasswordHash(passwords.encode(d.contrasena()));
-        u.setTelefono(d.telefono());
-        u.setDireccion(d.direccion());
-        u.setRol(rolCliente);
+        u.setNombre(nombre);
+        u.setEmail(correo);
+        u.setPasswordHash(passwords.encode(contrasena));
+        u.setTelefono(telefono);
+        u.setDireccion(direccion);
+        u.setRol(rol);
         u.setFechaRegistro(LocalDateTime.now());
         return salida(usuarios.saveAndFlush(u));
+    }
+
+    // Mismo criterio que cambiarRol: "ADMINISTRADOR" se guarda como "ADMIN".
+    private static String normalizarRol(String rol) {
+        String nombre = rol.strip().toUpperCase();
+        return "ADMINISTRADOR".equals(nombre) ? "ADMIN" : nombre;
     }
 
     @Transactional

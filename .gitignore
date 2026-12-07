@@ -1,4 +1,25 @@
-
+# Variables de entorno y secretos
 .env
-wallet/
-sonidovivo-config
+.env.*
+*.env
+!.env.example
+
+# Wallet de Oracle (Wallet_backend, wallet_backend, wallet...)
+[Ww]allet*/
+*.sso
+*.p12
+*.jks
+*.pem
+*.key
+
+# Configuración local de Docker (tus cambios personales del compose)
+docker-compose.override.yml
+
+# Compilados de Maven
+target/
+
+# Editor y sistema
+.vscode/
+.idea/
+*.iml
+.DS_Store
